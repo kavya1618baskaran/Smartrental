@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register | Smart Rental Management</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f7f9fc;
+    color: #26344a;
+}
+
+header {
+    background: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #174ea6;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #174ea6;
+}
+
+.main {
+    min-height: calc(100vh - 75px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 15px;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    padding: 38px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+.container h2 {
+    text-align: center;
+    color: #174ea6;
+    margin-bottom: 10px;
+    font-size: 29px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 28px;
+    line-height: 1.6;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5dce5;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #174ea6;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.role-heading {
+    color: #174ea6;
+    margin: 22px 0 16px;
+    font-size: 18px;
+}
+
+.hidden {
+    display: none;
+}
+
+.terms {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 18px 0;
+    font-size: 13px;
+    color: #555;
+    line-height: 1.5;
+}
+
+.terms input {
+    width: auto;
+    margin-top: 3px;
+}
+
+.terms a {
+    color: #174ea6;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #174ea6;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #103b82;
+}
+
+.bottom {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+.bottom a {
+    color: #174ea6;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+@media(max-width: 600px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .container {
+        padding: 25px 18px;
+    }
+
+    .row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Smart Rental</div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#facilities">Facilities</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<div class="main">
+<div class="container">
+
+    <h2>Create Your Account</h2>
+
+    <p class="subtitle">
+        Join Smart Rental Management System.
+        Register as a Building Owner or Tenant.
+    </p>
+
+    <form id="registrationForm">
+
+        <div class="form-group">
+            <label for="role">Account Type *</label>
+            <select id="role" name="role" required>
+                <option value="">Select Account Type</option>
+                <option value="owner">Building Owner</option>
+                <option value="tenant">Tenant</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="fullname">Full Name *</label>
+            <input type="text" id="fullname" name="fullname"
+                   placeholder="Enter your full name" required>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email"
+                       placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Mobile Number *</label>
+                <input type="tel" id="phone" name="phone"
+                       placeholder="10-digit mobile number"
+                       pattern="[0-9]{10}" maxlength="10" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="address">Residential Address *</label>
+            <textarea id="address" name="address"
+                      placeholder="Enter your address" required></textarea>
+        </div>
+
+        <div id="ownerFields" class="hidden">
+
+            <h3 class="role-heading">Building Owner Details</h3>
+
+            <div class="form-group">
+                <label for="buildingName">Building Name *</label>
+                <input type="text" id="buildingName"
+                       name="buildingName"
+                       placeholder="Enter your building name">
+            </div>
+
+            <div class="form-group">
+                <label for="buildingAddress">Building Address *</label>
+                <textarea id="buildingAddress"
+                          name="buildingAddress"
+                          placeholder="Enter building address"></textarea>
+            </div>
+
+        </div>
+
+        <div id="tenantFields" class="hidden">
+
+            <h3 class="role-heading">Tenant Details</h3>
+
+            <div class="form-group">
+                <label for="preferredBuilding">Building Name *</label>
+                <input type="text" id="preferredBuilding"
+                       name="preferredBuilding"
+                       placeholder="Enter the building name">
+            </div>
+
+            <div class="form-group">
+                <label for="roomNumber">Room Number (If Known)</label>
+                <input type="text" id="roomNumber"
+                       name="roomNumber"
+                       placeholder="Enter room number">
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label for="password">Create Password *</label>
+            <input type="password" id="password"
+                   name="password"
+                   placeholder="Minimum 8 characters"
+                   minlength="8" required>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password *</label>
+            <input type="password" id="confirmPassword"
+                   name="confirmPassword"
+                   placeholder="Re-enter your password"
+                   minlength="8" required>
+        </div>
+
+        <div class="terms">
+            <input type="checkbox" id="agree" name="agree" required>
+            <span>
+                I agree to the
+                <a href="terms.html" target="_blank">Terms & Conditions</a>
+                and
+                <a href="privacy.html" target="_blank">Privacy Policy</a>.
+            </span>
+        </div>
+
+        <button type="submit">Submit Registration</button>
+
+    </form>
+
+    <div class="bottom">
+        Already have an account?
+        <a href="login.html">Login Here</a>
+    </div>
+
+    <div class="bottom">
+        <a href="index.html">← Back to Home</a>
+    </div>
+
+</div>
+</div>
+
+<script>
+
+const role = document.getElementById("role");
+const ownerFields = document.getElementById("ownerFields");
+const tenantFields = document.getElementById("tenantFields");
+
+const buildingName = document.getElementById("buildingName");
+const buildingAddress = document.getElementById("buildingAddress");
+const preferredBuilding = document.getElementById("preferredBuilding");
+
+const registrationForm = document.getElementById("registrationForm");
+const STORAGE_KEY = "smartRentalRegistrationDraft";
+
+// Show correct fields according to account type
+function updateRegistrationFields() {
+
+    ownerFields.classList.add("hidden");
+    tenantFields.classList.add("hidden");
+
+    buildingName.required = false;
+    buildingAddress.required = false;
+    preferredBuilding.required = false;
+
+    if (role.value === "owner") {
+        ownerFields.classList.remove("hidden");
+        buildingName.required = true;
+        buildingAddress.required = true;
+    }
+
+    if (role.value === "tenant") {
+        tenantFields.classList.remove("hidden");
+        preferredBuilding.required = true;
+    }
+}
+
+role.addEventListener("change", () => {
+    updateRegistrationFields();
+    saveRegistrationDraft();
+});
+
+// Save registration form data
+function saveRegistrationDraft() {
+
+    const draft = {};
+
+    registrationForm.querySelectorAll("input, select, textarea").forEach(field => {
+
+        if (!field.id) return;
+
+        if (field.type === "checkbox") {
+            draft[field.id] = field.checked;
+        } else {
+            draft[field.id] = field.value;
+        }
+
+    });
+
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+}
+
+// Restore saved registration details
+function restoreRegistrationDraft() {
+
+    const savedDraft = sessionStorage.getItem(STORAGE_KEY);
+
+    if (!savedDraft) return;
+
+    try {
+
+        const draft = JSON.parse(savedDraft);
+
+        Object.keys(draft).forEach(id => {
+
+            const field = document.getElementById(id);
+
+            if (!field) return;
+
+            if (field.type === "checkbox") {
+                field.checked = draft[id];
+            } else {
+                field.value = draft[id];
+            }
+
+        });
+
+        updateRegistrationFields();
+
+    } catch (error) {
+        sessionStorage.removeItem(STORAGE_KEY);
+    }
+}
+
+// Save whenever the user enters or changes information
+registrationForm.addEventListener("input", saveRegistrationDraft);
+registrationForm.addEventListener("change", saveRegistrationDraft);
+
+// Restore saved information when registration page opens
+restoreRegistrationDraft();
+
+// Registration submission
+registrationForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+    }
+
+    const email = document.getElementById("email").value.trim().toLowerCase();
+
+    let registrations = JSON.parse(
+        localStorage.getItem("rentalRegistrations") || "[]"
+    );
+
+    if (registrations.some(user => user.email === email)) {
+        alert("An account with this email already exists.");
+        return;
+    }
+
+    const application = {
+        id: "APP" + Date.now(),
+        role: role.value,
+        name: document.getElementById("fullname").value.trim(),
+        fullname: document.getElementById("fullname").value.trim(),
+        email: email,
+        phone: document.getElementById("phone").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        password: password,
+        status: "Pending",
+        submittedAt: new Date().toISOString()
+    };
+
+    if (role.value === "owner") {
+        application.buildingName = buildingName.value.trim();
+        application.buildingAddress = buildingAddress.value.trim();
+    }
+
+    if (role.value === "tenant") {
+        application.buildingName = preferredBuilding.value.trim();
+        application.roomNumber = document.getElementById("roomNumber").value.trim();
+    }
+
+    registrations.push(application);
+
+    localStorage.setItem(
+        "rentalRegistrations",
+        JSON.stringify(registrations)
+    );
+
+    // Clear temporary saved form data after successful registration
+    sessionStorage.removeItem(STORAGE_KEY);
+
+    alert("Registration submitted successfully! Please wait for administrator approval.");
+
+    this.reset();
+    updateRegistrationFields();
+
+});
+
+</script>
+
+</body>
+</html>

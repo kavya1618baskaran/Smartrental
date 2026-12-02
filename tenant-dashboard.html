@@ -1,0 +1,996 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tenant Dashboard | SmartRental</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f3f6fc;color:#26344d}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:#142b52;color:white;padding:22px 14px;position:fixed;height:100vh;overflow-y:auto}
+.logo{font-size:21px;font-weight:bold;padding:12px;margin-bottom:25px}
+.logo span{color:#55b5ff}
+.menu-title{color:#9eb3d1;font-size:11px;padding:12px;text-transform:uppercase}
+.sidebar a{display:block;padding:12px 14px;margin:4px 0;border-radius:7px;color:#dce7f7;text-decoration:none;cursor:pointer;font-size:14px}
+.sidebar a:hover,.sidebar a.active{background:#2465b8;color:white}
+.main{margin-left:250px;width:calc(100% - 250px);padding:25px 30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.topbar h2{font-size:24px}
+.user{background:white;padding:11px 16px;border-radius:8px;box-shadow:0 2px 8px #dce3ef;font-size:13px}
+.section{display:none}
+.section.active{display:block}
+.welcome{background:linear-gradient(120deg,#1765b5,#3598e8);color:white;padding:28px;border-radius:12px;margin-bottom:23px}
+.welcome h2{margin-bottom:9px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:17px;margin-bottom:23px}
+.card,.panel{background:white;padding:21px;border-radius:10px;box-shadow:0 3px 12px #e2e8f2}
+.card h3{font-size:13px;color:#77849a;margin-bottom:12px}
+.card h1{color:#1765b5;font-size:25px}
+.panel{margin-bottom:22px}
+.panel h3{margin-bottom:17px}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:650px;border-collapse:collapse}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #e8edf4;font-size:13px}
+th{background:#f2f6fc;color:#40516d}
+.status{display:inline-block;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.paid{background:#d9f7e6;color:#16834b}
+.pending{background:#fff0cf;color:#a66a00}
+.open{background:#e0edff;color:#1765b5}
+.rejected{background:#ffe0e0;color:#b42323}
+.btn{border:none;padding:10px 15px;border-radius:6px;background:#1765b5;color:white;cursor:pointer;margin:3px}
+.btn:hover{background:#104b8b}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.form-group{display:flex;flex-direction:column;gap:7px}
+.form-group.full{grid-column:1/-1}
+label{font-size:13px;font-weight:bold}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d6dfeb;border-radius:6px;outline:none;background:white}
+input:focus,select:focus,textarea:focus{border-color:#1765b5}
+textarea{min-height:95px;resize:vertical}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.info-item{background:#f5f8fd;padding:15px;border-radius:7px;overflow-wrap:anywhere}
+.info-item small{color:#77849a}
+.info-item h4{margin-top:7px}
+.empty{text-align:center;padding:22px;color:#8290a4;font-size:13px}
+.notice{background:#fff7df;color:#805b00;padding:14px;border-radius:7px;margin-bottom:18px;font-size:13px}
+.login-box{max-width:480px;margin:70px auto}
+.login-box .panel{padding:28px}
+.login-box h2{margin-bottom:10px}
+.login-box p{color:#77849a;font-size:14px;margin-bottom:20px}
+#message{margin-top:12px;font-size:13px}
+@media(max-width:800px){
+.sidebar{width:205px}
+.main{margin-left:205px;width:calc(100% - 205px);padding:18px}
+}
+@media(max-width:600px){
+.layout{display:block}
+.sidebar{position:relative;width:100%;height:auto}
+.main{margin-left:0;width:100%}
+form{grid-template-columns:1fr}
+.form-group.full{grid-column:auto}
+.topbar{align-items:flex-start;flex-direction:column}
+.login-box{margin:20px auto}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="logo">SMART <span>RENTAL</span></div>
+    <div class="menu-title">Tenant Menu</div>
+    <a class="active" onclick="showSection('dashboard',this)">Dashboard</a>
+    <a onclick="showSection('profile',this)">My Profile</a>
+    <a onclick="showSection('building',this)">My Building & Room</a>
+    <a onclick="showSection('rent',this)">Rent Bills</a>
+    <a onclick="showSection('electricity',this)">Electricity Bills</a>
+    <a onclick="showSection('water',this)">Water Bills</a>
+    <a onclick="showSection('maintenance',this)">Maintenance Bills</a>
+    <a onclick="showSection('payment',this)">Make Payment</a>
+    <a onclick="showSection('history',this)">Payment History</a>
+    <a onclick="showSection('receipts',this)">Download Receipts</a>
+    <a onclick="showSection('complaints',this)">Raise Complaints</a>
+    <a onclick="showSection('reminders',this)">Reminders</a>
+    <div class="menu-title">Account</div>
+    <a onclick="logout()">Logout</a>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <h2 id="pageTitle">Tenant Dashboard</h2>
+        <div class="user" id="userName">Tenant Account</div>
+    </div>
+
+    <div id="loginScreen" class="login-box">
+        <div class="panel">
+            <h2>Tenant Dashboard</h2>
+            <p id="message">Checking your login session...</p>
+        </div>
+    </div>
+
+    <div id="dashboardContent" style="display:none;">
+
+        <section id="dashboard" class="section active">
+            <div class="welcome">
+                <h2>Welcome, <span id="welcomeName">Tenant</span>!</h2>
+                <p>View your rental information and payment details.</p>
+            </div>
+
+            <div class="cards">
+                <div class="card"><h3>Monthly Rent</h3><h1 id="monthlyRent">₹0</h1></div>
+                <div class="card"><h3>Pending Bills</h3><h1 id="pendingAmount">₹0</h1></div>
+                <div class="card"><h3>Paid Amount</h3><h1 id="paidAmount">₹0</h1></div>
+                <div class="card"><h3>Room Number</h3><h1 id="roomNumber">--</h1></div>
+            </div>
+
+            <div class="panel">
+                <h3>Recent Bills</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Bill Type</th><th>Month</th><th>Amount</th><th>Due Date</th><th>Status</th></tr></thead>
+                        <tbody id="recentBills"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Account Information</h3>
+                <p id="accountMessage">Your rental information will appear here.</p>
+            </div>
+        </section>
+
+        <section id="profile" class="section">
+            <div class="panel">
+                <h3>My Profile</h3>
+                <div class="info-grid">
+                    <div class="info-item"><small>Full Name</small><h4 id="profileName">--</h4></div>
+                    <div class="info-item"><small>Email Address</small><h4 id="profileEmail">--</h4></div>
+                    <div class="info-item"><small>Phone Number</small><h4 id="profilePhone">--</h4></div>
+                    <div class="info-item"><small>Tenant ID</small><h4 id="profileId">--</h4></div>
+                    <div class="info-item"><small>Move-in Date</small><h4 id="profileMoveIn">--</h4></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="building" class="section">
+            <div class="panel">
+                <h3>My Building & Room Details</h3>
+                <div class="info-grid">
+                    <div class="info-item"><small>Building Name</small><h4 id="buildingName">--</h4></div>
+                    <div class="info-item"><small>Building Address</small><h4 id="buildingAddress">--</h4></div>
+                    <div class="info-item"><small>Floor</small><h4 id="floorName">--</h4></div>
+                    <div class="info-item"><small>Room Number</small><h4 id="roomName">--</h4></div>
+                    <div class="info-item"><small>Monthly Rent</small><h4 id="buildingRent">--</h4></div>
+                    <div class="info-item"><small>Move-in Date</small><h4 id="moveInDate">--</h4></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="rent" class="section">
+            <div class="panel">
+                <h3>Rent Bills</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Bill ID</th><th>Month</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="rentTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="electricity" class="section">
+            <div class="panel">
+                <h3>Electricity Bills</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Bill ID</th><th>Month</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="electricityTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="water" class="section">
+            <div class="panel">
+                <h3>Water Bills</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Bill ID</th><th>Month</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="waterTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="maintenance" class="section">
+            <div class="panel">
+                <h3>Maintenance Bills</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Bill ID</th><th>Description</th><th>Month</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="maintenanceTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="payment" class="section">
+            <div class="panel">
+                <h3>Make Payment</h3>
+                <div class="notice">This is a demonstration only. No real money will be transferred.</div>
+                <form id="paymentForm">
+                    <div class="form-group">
+                        <label>Select Bill</label>
+                        <select id="billId" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" id="paymentAmount" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="paymentMethod" required>
+                            <option>UPI</option>
+                            <option>Debit Card</option>
+                            <option>Net Banking</option>
+                        </select>
+                    </div>
+                    <div class="form-group full">
+                        <button class="btn" type="submit">Confirm Demo Payment</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="history" class="section">
+            <div class="panel">
+                <h3>Payment History</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Transaction ID</th><th>Bill Type</th><th>Amount</th><th>Date</th><th>Method</th><th>Status</th></tr></thead>
+                        <tbody id="historyTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="receipts" class="section">
+            <div class="panel">
+                <h3>Download Payment Receipts</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Receipt ID</th><th>Bill Type</th><th>Amount</th><th>Payment Date</th><th>Action</th></tr></thead>
+                        <tbody id="receiptTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="complaints" class="section">
+            <div class="panel">
+                <h3>Raise a Complaint</h3>
+                <form id="complaintForm">
+                    <div class="form-group">
+                        <label>Complaint Category</label>
+                        <select id="category" required>
+                            <option value="">Select Category</option>
+                            <option>Plumbing</option>
+                            <option>Electricity</option>
+                            <option>Cleaning</option>
+                            <option>Security</option>
+                            <option>Water Supply</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input id="subject" required>
+                    </div>
+                    <div class="form-group full">
+                        <label>Description</label>
+                        <textarea id="description" required></textarea>
+                    </div>
+                    <div class="form-group full">
+                        <button class="btn" type="submit">Submit Complaint</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3>My Complaints</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Subject</th><th>Category</th><th>Date</th><th>Status</th></tr></thead>
+                        <tbody id="complaintTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="reminders" class="section">
+            <div class="panel">
+                <h3>Payment Reminders</h3>
+                <div id="reminderList"></div>
+            </div>
+        </section>
+
+    </div>
+</main>
+</div>
+
+<script>
+const DB_KEY = "smartRentalData";
+
+let data = {};
+let currentTenant = null;
+
+const emptyData = {
+    buildings: [],
+    floors: [],
+    rooms: [],
+    tenants: [],
+    assignments: [],
+    bills: [],
+    payments: [],
+    complaints: [],
+    expenses: [],
+    cameras: []
+};
+
+const billTypeNames = {
+    "Monthly Rent": "Rent",
+    "Rent": "Rent",
+    "Electricity": "Electricity",
+    "Water": "Water",
+    "Maintenance": "Maintenance",
+    "Maintenance Charges": "Maintenance"
+};
+
+function loadData() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(DB_KEY) || "{}");
+        data = {...emptyData, ...saved};
+
+        Object.keys(emptyData).forEach(key => {
+            if (!Array.isArray(data[key])) data[key] = [];
+        });
+    } catch (error) {
+        data = {...emptyData};
+    }
+}
+
+function saveData() {
+    localStorage.setItem(DB_KEY, JSON.stringify(data));
+}
+
+function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[character]);
+}
+
+function money(value) {
+    return "₹" + Number(value || 0).toLocaleString("en-IN");
+}
+
+function tenantName(tenant) {
+    return tenant?.name || tenant?.fullname || tenant?.fullName || "Tenant";
+}
+
+function tenantId(tenant) {
+    return String(tenant?.id ?? tenant?.tenantId ?? "");
+}
+
+function findTenantByEmail(email) {
+    return data.tenants.find(tenant =>
+        String(tenant.email || "").trim().toLowerCase() ===
+        String(email || "").trim().toLowerCase()
+    );
+}
+
+function getMyAssignment() {
+    if (!currentTenant) return null;
+
+    return data.assignments.find(assignment =>
+        String(assignment.tenantId) === tenantId(currentTenant)
+    ) || null;
+}
+
+function getMyRoom() {
+    const assignment = getMyAssignment();
+    if (!assignment) return null;
+
+    return data.rooms.find(room =>
+        String(room.id) === String(assignment.roomId)
+    ) || null;
+}
+
+function getMyBuilding() {
+    const room = getMyRoom();
+    const buildingId = room?.buildingId ?? currentTenant?.buildingId;
+
+    return data.buildings.find(building =>
+        String(building.id) === String(buildingId)
+    ) || null;
+}
+
+function getMyFloor() {
+    const room = getMyRoom();
+    if (!room) return null;
+
+    return data.floors.find(floor =>
+        String(floor.id) === String(room.floorId)
+    ) || null;
+}
+
+function myBills() {
+    if (!currentTenant) return [];
+
+    return data.bills.filter(bill =>
+        String(bill.tenantId) === tenantId(currentTenant)
+    );
+}
+
+/* CORRECTED BILL TYPE DETECTION */
+function billType(bill) {
+    const type = String(bill.type || "").trim();
+    const normalized = type.toLowerCase();
+
+    if (isMaintenanceBill(bill)) return "Maintenance";
+
+    if (normalized === "rent" || normalized === "monthly rent") {
+        return "Rent";
+    }
+
+    if (normalized === "electricity") return "Electricity";
+    if (normalized === "water") return "Water";
+
+    return billTypeNames[type] || type || "Other";
+}
+
+function isMaintenanceBill(bill) {
+    const type = String(bill.type || "").trim().toLowerCase();
+    const category = String(bill.category || bill.billCategory || "").trim().toLowerCase();
+    const description = String(bill.description || "").trim().toLowerCase();
+
+    const values = [type, category, description];
+
+    return values.some(value =>
+        value.includes("maintenance") ||
+        value.includes("maintain") ||
+        value === "charge" ||
+        value === "charges" ||
+        value.includes("repair") ||
+        value.includes("service")
+    );
+}
+
+function statusHTML(status) {
+    const value = String(status || "Unpaid").toLowerCase();
+
+    if (value === "paid") {
+        return '<span class="status paid">Paid</span>';
+    }
+
+    if (value === "open" || value === "in progress") {
+        return '<span class="status open">' + safe(status) + '</span>';
+    }
+
+    if (value === "rejected") {
+        return '<span class="status rejected">Rejected</span>';
+    }
+
+    return '<span class="status pending">' + safe(status || "Unpaid") + '</span>';
+}
+
+function emptyRow(columns, message) {
+    return `<tr><td colspan="${columns}" class="empty">${safe(message)}</td></tr>`;
+}
+
+// LOGIN SESSION
+function startTenantDashboard() {
+    loadData();
+
+    let loggedInUser = null;
+
+    try {
+        loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+    } catch (error) {
+        loggedInUser = null;
+    }
+
+    if (!loggedInUser || loggedInUser.role !== "tenant" || !loggedInUser.email) {
+        document.getElementById("message").textContent =
+            "Please log in using your tenant account.";
+
+        setTimeout(() => {
+            window.location.replace("login.html");
+        }, 1200);
+        return;
+    }
+
+    currentTenant = findTenantByEmail(loggedInUser.email);
+
+    if (!currentTenant) {
+        document.getElementById("message").textContent =
+            "Your owner has not added a tenant record with this email address yet. Please ask the owner to add your details under Manage Tenants.";
+        return;
+    }
+
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("dashboardContent").style.display = "block";
+
+    renderAll();
+}
+
+// NAVIGATION
+function showSection(sectionId, element) {
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.getElementById(sectionId)?.classList.add("active");
+
+    document.querySelectorAll(".sidebar a").forEach(link => {
+        link.classList.remove("active");
+    });
+
+    if (element) element.classList.add("active");
+
+    const titles = {
+        dashboard:"Tenant Dashboard",
+        profile:"My Profile",
+        building:"My Building & Room",
+        rent:"Rent Bills",
+        electricity:"Electricity Bills",
+        water:"Water Bills",
+        maintenance:"Maintenance Bills",
+        payment:"Make Payment",
+        history:"Payment History",
+        receipts:"Download Receipts",
+        complaints:"Raise Complaints",
+        reminders:"Reminders"
+    };
+
+    document.getElementById("pageTitle").textContent =
+        titles[sectionId] || "Tenant Dashboard";
+
+    if (sectionId === "payment") updatePaymentOptions();
+}
+
+// REFRESH TENANT INFORMATION
+function renderAll() {
+    loadData();
+
+    if (!currentTenant) return;
+
+    const latestTenant = findTenantByEmail(currentTenant.email);
+
+    if (!latestTenant) {
+        alert("Your tenant record is no longer available. Please contact the owner.");
+        logout();
+        return;
+    }
+
+    currentTenant = latestTenant;
+
+    const building = getMyBuilding();
+    const room = getMyRoom();
+    const floor = getMyFloor();
+    const bills = myBills();
+
+    const name = tenantName(currentTenant);
+    const rent = room?.rent || currentTenant.rentAmount || currentTenant.monthlyRent || 0;
+
+    document.getElementById("userName").textContent = "👤 " + name;
+    document.getElementById("welcomeName").textContent = name;
+
+    document.getElementById("profileName").textContent = name;
+    document.getElementById("profileEmail").textContent = currentTenant.email || "--";
+    document.getElementById("profilePhone").textContent = currentTenant.phone || "--";
+    document.getElementById("profileId").textContent = tenantId(currentTenant) || "--";
+    document.getElementById("profileMoveIn").textContent = currentTenant.moveInDate || "--";
+
+    document.getElementById("buildingName").textContent = building?.name || "--";
+    document.getElementById("buildingAddress").textContent =
+        building?.address || currentTenant.address || "--";
+    document.getElementById("floorName").textContent = floor?.name || "--";
+    document.getElementById("roomName").textContent = room?.number || "--";
+    document.getElementById("roomNumber").textContent = room?.number || "--";
+    document.getElementById("buildingRent").textContent = money(rent);
+    document.getElementById("monthlyRent").textContent = money(rent);
+    document.getElementById("moveInDate").textContent = currentTenant.moveInDate || "--";
+
+    const paid = bills.filter(bill =>
+        String(bill.status).toLowerCase() === "paid"
+    );
+
+    const unpaid = bills.filter(bill =>
+        String(bill.status).toLowerCase() !== "paid"
+    );
+
+    document.getElementById("pendingAmount").textContent =
+        money(unpaid.reduce((sum, bill) => sum + Number(bill.amount || 0), 0));
+
+    document.getElementById("paidAmount").textContent =
+        money(paid.reduce((sum, bill) => sum + Number(bill.amount || 0), 0));
+
+    document.getElementById("accountMessage").textContent =
+        "Your details, room assignment and bills are connected to your owner's dashboard.";
+
+    renderBills();
+    renderRecentBills();
+    renderPayments();
+    renderReceipts();
+    renderComplaints();
+    renderReminders();
+}
+
+// BILL TABLES
+function renderBills() {
+    const bills = myBills();
+
+    const groups = {
+        rent: bills.filter(b =>
+            ["monthly rent", "rent"].includes(String(b.type || "").trim().toLowerCase())
+        ),
+
+        electricity: bills.filter(b =>
+            String(b.type || "").trim().toLowerCase() === "electricity"
+        ),
+
+        water: bills.filter(b =>
+            String(b.type || "").trim().toLowerCase() === "water"
+        ),
+
+        maintenance: bills.filter(b => isMaintenanceBill(b))
+    };
+
+    function actionButton(bill) {
+        if (String(bill.status).toLowerCase() === "paid") {
+            return '<span class="status paid">Paid</span>';
+        }
+
+        return `<button class="btn" onclick="payBillNow('${safe(bill.id)}')">Pay Now</button>`;
+    }
+
+    document.getElementById("rentTable").innerHTML =
+        groups.rent.length ? groups.rent.map(b => `
+            <tr>
+                <td>${safe(b.id)}</td>
+                <td>${safe(b.month || "--")}</td>
+                <td>${money(b.amount)}</td>
+                <td>${safe(b.due || "--")}</td>
+                <td>${statusHTML(b.status)}</td>
+                <td>${actionButton(b)}</td>
+            </tr>
+        `).join("") : emptyRow(6,"No rent bills available.");
+
+    document.getElementById("electricityTable").innerHTML =
+        groups.electricity.length ? groups.electricity.map(b => `
+            <tr>
+                <td>${safe(b.id)}</td>
+                <td>${safe(b.month || "--")}</td>
+                <td>${money(b.amount)}</td>
+                <td>${safe(b.due || "--")}</td>
+                <td>${statusHTML(b.status)}</td>
+                <td>${actionButton(b)}</td>
+            </tr>
+        `).join("") : emptyRow(6,"No electricity bills available.");
+
+    document.getElementById("waterTable").innerHTML =
+        groups.water.length ? groups.water.map(b => `
+            <tr>
+                <td>${safe(b.id)}</td>
+                <td>${safe(b.month || "--")}</td>
+                <td>${money(b.amount)}</td>
+                <td>${safe(b.due || "--")}</td>
+                <td>${statusHTML(b.status)}</td>
+                <td>${actionButton(b)}</td>
+            </tr>
+        `).join("") : emptyRow(6,"No water bills available.");
+
+    document.getElementById("maintenanceTable").innerHTML =
+        groups.maintenance.length ? groups.maintenance.map(b => `
+            <tr>
+                <td>${safe(b.id)}</td>
+                <td>${safe(b.description || b.type || "Maintenance")}</td>
+                <td>${safe(b.month || "--")}</td>
+                <td>${money(b.amount)}</td>
+                <td>${safe(b.due || "--")}</td>
+                <td>${statusHTML(b.status)}</td>
+                <td>${actionButton(b)}</td>
+            </tr>
+        `).join("") : emptyRow(7,"No maintenance bills available.");
+}
+
+function renderRecentBills() {
+    const bills = myBills().slice().reverse().slice(0,5);
+
+    document.getElementById("recentBills").innerHTML =
+        bills.length ? bills.map(b => `
+            <tr>
+                <td>${safe(billType(b))}</td>
+                <td>${safe(b.month || "--")}</td>
+                <td>${money(b.amount)}</td>
+                <td>${safe(b.due || "--")}</td>
+                <td>${statusHTML(b.status)}</td>
+            </tr>
+        `).join("") : emptyRow(5,"No bills have been added by your owner.");
+}
+
+// PAYMENT OPTIONS
+function updatePaymentOptions() {
+    const select = document.getElementById("billId");
+    if (!select || !currentTenant) return;
+
+    const unpaid = myBills().filter(b =>
+        String(b.status).toLowerCase() !== "paid"
+    );
+
+    select.innerHTML = unpaid.length
+        ? unpaid.map(b => `
+            <option value="${safe(b.id)}">
+                ${safe(billType(b))} - ${safe(b.month || "")} - ${money(b.amount)}
+            </option>
+        `).join("")
+        : '<option value="">No pending bills</option>';
+
+    updatePaymentAmount();
+}
+
+function updatePaymentAmount() {
+    const id = document.getElementById("billId").value;
+    const bill = myBills().find(b => String(b.id) === String(id));
+
+    document.getElementById("paymentAmount").value =
+        bill ? Number(bill.amount || 0) : "";
+}
+
+document.getElementById("billId").addEventListener("change", updatePaymentAmount);
+
+// SELECT A BILL FROM ITS PAY NOW BUTTON
+function payBillNow(id) {
+    renderAll();
+    showSection("payment", document.querySelector('.sidebar a[onclick*="payment"]'));
+
+    const select = document.getElementById("billId");
+    select.value = String(id);
+
+    updatePaymentAmount();
+}
+
+// DEMO PAYMENT
+document.getElementById("paymentForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    loadData();
+
+    const id = document.getElementById("billId").value;
+
+    const bill = data.bills.find(b =>
+        String(b.id) === String(id) &&
+        String(b.tenantId) === tenantId(currentTenant)
+    );
+
+    if (!bill) {
+        alert("Please select a valid pending bill.");
+        return;
+    }
+
+    if (String(bill.status).toLowerCase() === "paid") {
+        alert("This bill is already paid.");
+        renderAll();
+        return;
+    }
+
+    bill.status = "Paid";
+
+    if (!Array.isArray(data.payments)) data.payments = [];
+
+    const transactionId = "TXN" + Date.now();
+
+    data.payments.push({
+        id: transactionId,
+        tenantId: tenantId(currentTenant),
+        tenantName: tenantName(currentTenant),
+        billId: bill.id,
+        billType: billType(bill),
+        amount: Number(bill.amount || 0),
+        paymentDate: new Date().toISOString().slice(0,10),
+        method: document.getElementById("paymentMethod").value,
+        status: "Paid"
+    });
+
+    saveData();
+
+    alert("Demo payment recorded successfully. The bill is now marked as paid.");
+
+    renderAll();
+    showSection("history", document.querySelector('.sidebar a[onclick*="history"]'));
+});
+
+// PAYMENT HISTORY
+function renderPayments() {
+    const payments = data.payments.filter(p =>
+        String(p.tenantId) === tenantId(currentTenant)
+    );
+
+    document.getElementById("historyTable").innerHTML =
+        payments.length ? payments.slice().reverse().map(p => `
+            <tr>
+                <td>${safe(p.id)}</td>
+                <td>${safe(p.billType)}</td>
+                <td>${money(p.amount)}</td>
+                <td>${safe(p.paymentDate || "--")}</td>
+                <td>${safe(p.method || "--")}</td>
+                <td>${statusHTML(p.status)}</td>
+            </tr>
+        `).join("") : emptyRow(6,"No payment history available.");
+}
+
+// RECEIPTS
+function renderReceipts() {
+    const payments = data.payments.filter(p =>
+        String(p.tenantId) === tenantId(currentTenant) &&
+        String(p.status).toLowerCase() === "paid"
+    );
+
+    document.getElementById("receiptTable").innerHTML =
+        payments.length ? payments.map(p => `
+            <tr>
+                <td>${safe(p.id)}</td>
+                <td>${safe(p.billType)}</td>
+                <td>${money(p.amount)}</td>
+                <td>${safe(p.paymentDate || "--")}</td>
+                <td>
+                    <button class="btn" onclick="downloadReceipt('${safe(p.id)}')">
+                        Download
+                    </button>
+                </td>
+            </tr>
+        `).join("") : emptyRow(5,"No receipts available.");
+}
+
+function downloadReceipt(id) {
+    const payment = data.payments.find(p =>
+        String(p.id) === String(id) &&
+        String(p.tenantId) === tenantId(currentTenant)
+    );
+
+    if (!payment) {
+        alert("Receipt not found.");
+        return;
+    }
+
+    const receipt = `
+SMART RENTAL MANAGEMENT SYSTEM
+PAYMENT RECEIPT
+--------------------------------
+Receipt ID: ${payment.id}
+Tenant: ${tenantName(currentTenant)}
+Email: ${currentTenant.email}
+Bill Type: ${payment.billType}
+Amount Paid: ${money(payment.amount)}
+Payment Date: ${payment.paymentDate}
+Payment Method: ${payment.method}
+Status: PAID
+--------------------------------
+Thank you.
+`;
+
+    const blob = new Blob([receipt],{type:"text/plain"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Receipt-" + payment.id + ".txt";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+// COMPLAINTS
+document.getElementById("complaintForm").addEventListener("submit",function(event) {
+    event.preventDefault();
+
+    loadData();
+
+    data.complaints.push({
+        id: "CMP" + Date.now(),
+        tenant: tenantName(currentTenant),
+        tenantId: tenantId(currentTenant),
+        tenantEmail: currentTenant.email,
+        category: document.getElementById("category").value,
+        details: document.getElementById("subject").value.trim() +
+            " - " + document.getElementById("description").value.trim(),
+        status: "Open",
+        date: new Date().toISOString().slice(0,10)
+    });
+
+    saveData();
+    this.reset();
+
+    alert("Complaint submitted successfully.");
+    renderAll();
+});
+
+function renderComplaints() {
+    const complaints = data.complaints.filter(c =>
+        String(c.tenantId) === tenantId(currentTenant) ||
+        (
+            String(c.tenantEmail || "").toLowerCase() ===
+            String(currentTenant.email || "").toLowerCase()
+        )
+    );
+
+    document.getElementById("complaintTable").innerHTML =
+        complaints.length ? complaints.slice().reverse().map(c => `
+            <tr>
+                <td>${safe(c.details || "--")}</td>
+                <td>${safe(c.category || "--")}</td>
+                <td>${safe(c.date || c.createdAt || "--")}</td>
+                <td>${statusHTML(c.status)}</td>
+            </tr>
+        `).join("") : emptyRow(4,"You have not submitted any complaints.");
+}
+
+// REMINDERS
+function renderReminders() {
+    const unpaid = myBills().filter(b =>
+        String(b.status).toLowerCase() !== "paid"
+    );
+
+    document.getElementById("reminderList").innerHTML =
+        unpaid.length ? unpaid.map(b => `
+            <div class="info-item" style="margin-bottom:12px;">
+                <h4>${safe(billType(b))} Payment</h4>
+                <p>Amount: ${money(b.amount)}</p>
+                <p>Month: ${safe(b.month || "--")}</p>
+                <p>Due Date: ${safe(b.due || "--")}</p>
+                <p>Status: Pending</p>
+                <button class="btn" onclick="payBillNow('${safe(b.id)}')">Pay Now</button>
+            </div>
+        `).join("") : '<div class="empty">You have no pending payment reminders.</div>';
+}
+
+// LOGOUT
+function logout() {
+    currentTenant = null;
+    localStorage.removeItem("loggedInUser");
+    window.location.replace("login.html");
+}
+
+// UPDATE TENANT DASHBOARD WHEN OWNER CHANGES DATA
+window.addEventListener("storage", function(event) {
+    if (event.key === DB_KEY && currentTenant) {
+        const email = currentTenant.email;
+        loadData();
+
+        const updatedTenant = findTenantByEmail(email);
+
+        if (updatedTenant) {
+            currentTenant = updatedTenant;
+            renderAll();
+        } else {
+            alert("Your tenant record was removed by the owner.");
+            logout();
+        }
+    }
+
+    if (event.key === "loggedInUser" && !event.newValue) {
+        window.location.replace("login.html");
+    }
+});
+
+startTenantDashboard();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,587 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Smart Rental</title>
+<style>
+:root {
+  --navy:#102d50; --navy-light:#183b64; --blue:#1769d2;
+  --blue-dark:#1057b5; --bg:#f4f7fc; --text:#24364b;
+  --muted:#718096; --border:#e5ebf3; --white:#fff;
+  --green:#168653; --red:#d64242; --orange:#c77b12;
+  --shadow:0 8px 24px rgba(20,48,82,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.sidebar{position:fixed;inset:0 auto 0 0;width:255px;background:var(--navy);color:white;padding:25px 16px 20px;display:flex;flex-direction:column;z-index:20;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px 28px;color:white;text-decoration:none;font-size:18px;font-weight:750}
+.brand-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#2379e8;font-size:15px;font-weight:800}
+.brand small{display:block;margin-top:3px;color:#b9cce2;font-size:10px;font-weight:500;letter-spacing:.7px}
+.nav-label{padding:10px 12px 8px;color:#8fa9c7;font-size:10px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase}
+.nav-link{display:flex;align-items:center;gap:12px;width:100%;padding:12px 13px;margin:3px 0;border:0;border-radius:9px;background:transparent;color:#d5e1ef;text-align:left;text-decoration:none;font-size:13px;font-weight:600;transition:.2s}
+.nav-link:hover{background:rgba(255,255,255,.09);color:white}
+.nav-link.active{background:var(--blue);color:white;box-shadow:0 5px 14px rgba(0,0,0,.12)}
+.nav-icon{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto}
+.logout{color:#ffd6d6}
+.logout:hover{background:rgba(214,66,66,.16)}
+.main{margin-left:255px;min-height:100vh;padding:0 30px 40px}
+.topbar{min-height:86px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--border);margin-bottom:26px}
+.eyebrow{margin:0 0 5px;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1.5px}
+h1{margin:0;color:var(--navy-light);font-size:24px}
+.admin-chip{display:flex;align-items:center;gap:10px;padding:7px 13px 7px 7px;border:1px solid var(--border);border-radius:30px;background:white;color:var(--navy-light);font-size:12px;font-weight:700}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e5f0ff;color:var(--blue);font-weight:800}
+.menu-toggle{display:none;border:1px solid var(--border);border-radius:9px;background:white;padding:8px 11px;color:var(--navy)}
+.view{display:none}
+.view.active{display:block}
+.welcome{min-height:155px;padding:28px 32px;border-radius:15px;background:linear-gradient(115deg,#12345c,#1769d2);color:white;display:flex;align-items:center;justify-content:space-between;overflow:hidden;box-shadow:var(--shadow)}
+.welcome .eyebrow{color:#bcd9ff}
+.welcome h2{margin:0 0 8px;font-size:25px}
+.welcome p:last-child{margin:0;color:#e0edff;font-size:13px}
+.welcome-icon{font-size:76px;opacity:.2;padding-right:20px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0}
+.stat-card,.panel,.table-panel{background:white;border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow)}
+.stat-card{padding:19px 20px;min-height:126px}
+.stat-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.stat-card span{color:#63758a;font-size:12px;font-weight:650}
+.stat-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#edf4ff;color:var(--blue);font-size:16px}
+.stat-card strong{display:block;margin:10px 0 3px;color:var(--navy-light);font-size:27px}
+.stat-card small{color:#8a98a9;font-size:11px}
+.content-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.panel{padding:22px}
+.panel h3,.table-panel h3{margin:0 0 7px;color:var(--navy-light);font-size:16px}
+.panel>p,.section-intro p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.quick-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:19px}
+.btn{border:0;border-radius:8px;padding:10px 15px;font-size:12px;font-weight:700;transition:.2s}
+.btn-primary{background:var(--blue);color:white}
+.btn-primary:hover{background:var(--blue-dark)}
+.btn-secondary{background:#edf4ff;color:var(--blue);border:1px solid #d9e8ff}
+.btn-secondary:hover{background:#e0edff}
+.btn-success{background:#e8f7ef;color:var(--green)}
+.btn-danger{background:#fff0f0;color:var(--red)}
+.btn-success:hover{background:#d8f1e4}
+.btn-danger:hover{background:#ffe1e1}
+.btn-small{padding:7px 10px;font-size:11px}
+.notice{margin-top:18px;padding:13px 15px;border:1px solid #dce9fb;border-radius:9px;background:#f1f7ff;color:#526a86;font-size:11px;line-height:1.6}
+.notice strong{color:var(--navy-light)}
+.summary-list{margin-top:15px}
+.summary-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #eef1f5;font-size:12px}
+.summary-row:last-child{border-bottom:0}
+.summary-row span{color:#687b90}
+.summary-row strong{color:var(--navy-light)}
+.section-intro{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:19px}
+.section-intro h2{margin:0 0 5px;color:var(--navy-light);font-size:21px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:15px;padding:14px;background:white;border:1px solid var(--border);border-radius:11px}
+.filters input,.filters select{min-height:39px;padding:0 12px;border:1px solid #dce4ee;border-radius:7px;outline:none;background:white;color:var(--text);font-size:12px}
+.filters input{flex:1;min-width:210px}
+.filters input:focus,.filters select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,105,210,.09)}
+.table-panel{overflow:hidden}
+.table-heading{padding:19px 20px 4px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:780px}
+th{padding:13px 15px;background:#f7f9fc;color:#718096;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.65px;white-space:nowrap}
+td{padding:13px 15px;border-top:1px solid #edf1f6;color:#43556b;font-size:11px;vertical-align:middle}
+tbody tr:hover{background:#fbfdff}
+.person-name{color:var(--navy-light);font-weight:750;font-size:12px}
+.subtext{display:block;margin-top:3px;color:#91a0b0;font-size:10px}
+.status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:750;white-space:nowrap}
+.status.pending{color:var(--orange);background:#fff5df}
+.status.approved{color:var(--green);background:#e8f7ef}
+.status.rejected{color:var(--red);background:#fff0f0}
+.action-cell{display:flex;gap:6px;white-space:nowrap}
+.empty-state{padding:35px 15px;text-align:center;color:#8795a6;font-size:12px}
+.empty-state strong{display:block;margin-bottom:5px;color:var(--navy-light);font-size:14px}
+.recent-table{min-width:540px}
+.toast{position:fixed;right:24px;bottom:24px;z-index:50;max-width:340px;padding:13px 18px;border-radius:9px;background:#173b63;color:white;font-size:12px;box-shadow:0 8px 25px rgba(0,0,0,.2);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateY(0)}
+.overlay{display:none}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+.sidebar{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.overlay.show{display:block;position:fixed;inset:0;background:rgba(8,25,45,.42);z-index:15}
+.main{margin-left:0;padding:0 16px 30px}
+.topbar{min-height:76px;margin-bottom:18px}
+.menu-toggle{display:inline-block}
+.topbar-left{display:flex;align-items:center;gap:11px}
+h1{font-size:20px}
+.admin-chip{font-size:0;padding:5px}
+.admin-chip .avatar{font-size:13px}
+.welcome{padding:23px;min-height:135px}
+.welcome h2{font-size:21px}
+.welcome-icon{font-size:50px;padding:0}
+.stats{gap:10px;margin:15px 0}
+.stat-card{padding:14px;min-height:115px}
+.stat-card strong{font-size:23px}
+.section-intro{align-items:flex-start}
+}
+@media(max-width:440px){
+.stats{grid-template-columns:1fr 1fr}
+.stat-card span{font-size:10px}
+.stat-card small{font-size:9px}
+.filters{padding:10px}
+.filters input,.filters select{width:100%}
+.section-intro h2{font-size:18px}
+.panel{padding:17px}
+}
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">SR</span>
+    <span>Smart Rental<small>MANAGEMENT SYSTEM</small></span>
+  </a>
+
+  <div class="nav-label">Main Menu</div>
+  <button class="nav-link active" data-view="overview"><span class="nav-icon">▦</span>Dashboard Overview</button>
+  <button class="nav-link" data-view="owners"><span class="nav-icon">⌂</span>Owner Applications</button>
+  <button class="nav-link" data-view="tenants"><span class="nav-icon">♙</span>Tenant Applications</button>
+
+  <div class="sidebar-bottom">
+    <div class="nav-label">Dashboards</div>
+    <a class="nav-link" href="owner-dashboard.html"><span class="nav-icon">▣</span>Owner Dashboard</a>
+    <div class="nav-label">Account</div>
+    <a class="nav-link" href="index.html"><span class="nav-icon">⌂</span>Visit Website</a>
+    <a class="nav-link logout" href="login.html"><span class="nav-icon">↪</span>Logout</a>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+    <div><p class="eyebrow">ADMINISTRATOR</p><h1 id="pageTitle">Dashboard Overview</h1></div>
+  </div>
+  <div class="admin-chip"><span class="avatar">A</span><span>Administrator</span></div>
+</header>
+
+<section class="view active" id="overview">
+  <div class="welcome">
+    <div><p class="eyebrow">CONTROL CENTER</p><h2>Welcome back, Admin!</h2><p>Manage owner and tenant registrations from one place.</p></div>
+    <div class="welcome-icon">⌂</div>
+  </div>
+
+  <div class="stats">
+    <article class="stat-card"><div class="stat-top"><span>Total Owner Applications</span><span class="stat-icon">⌂</span></div><strong id="ownerTotal">0</strong><small>All owner registrations</small></article>
+    <article class="stat-card"><div class="stat-top"><span>Pending Owners</span><span class="stat-icon">◷</span></div><strong id="ownerPending">0</strong><small>Awaiting your review</small></article>
+    <article class="stat-card"><div class="stat-top"><span>Total Tenant Applications</span><span class="stat-icon">♙</span></div><strong id="tenantTotal">0</strong><small>All tenant registrations</small></article>
+    <article class="stat-card"><div class="stat-top"><span>Pending Tenants</span><span class="stat-icon">◷</span></div><strong id="tenantPending">0</strong><small>Awaiting your review</small></article>
+  </div>
+
+  <div class="content-grid">
+    <div class="panel">
+      <h3>Quick Actions</h3>
+      <p>Open an application list to review registration details and update application status.</p>
+      <div class="quick-actions">
+        <button class="btn btn-primary" onclick="showView('owners')">Review Owner Applications</button>
+        <button class="btn btn-secondary" onclick="showView('tenants')">Review Tenant Applications</button>
+      </div>
+      <div class="notice"><strong>Important:</strong> This version stores application data in this browser using localStorage. For a live multi-user website, connect the dashboard to a backend and database.</div>
+    </div>
+    <div class="panel">
+      <h3>Application Summary</h3>
+      <p>Current registration status at a glance.</p>
+      <div class="summary-list">
+        <div class="summary-row"><span>Approved owners</span><strong id="ownerApproved">0</strong></div>
+        <div class="summary-row"><span>Rejected owners</span><strong id="ownerRejected">0</strong></div>
+        <div class="summary-row"><span>Approved tenants</span><strong id="tenantApproved">0</strong></div>
+        <div class="summary-row"><span>Rejected tenants</span><strong id="tenantRejected">0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-panel" style="margin-top:18px">
+    <div class="table-heading"><h3>Recent Applications</h3><p style="margin:0;color:#8795a6;font-size:11px">The latest owner and tenant registrations.</p></div>
+    <div class="table-wrap">
+      <table class="recent-table">
+        <thead><tr><th>Applicant</th><th>Application Type</th><th>Submitted</th><th>Status</th></tr></thead>
+        <tbody id="recentRows"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="recentEmpty" hidden><strong>No applications yet</strong>New registrations will appear here.</div>
+  </div>
+</section>
+
+<section class="view" id="owners">
+  <div class="section-intro">
+    <div><h2>Owner Applications</h2><p>Review owner registrations and approve or reject each application.</p></div>
+    <button class="btn btn-secondary" onclick="renderAll()">↻ Refresh</button>
+  </div>
+  <div class="filters">
+    <input type="search" id="ownerSearch" placeholder="Search by owner name, email or phone..." oninput="renderOwners()">
+    <select id="ownerFilter" onchange="renderOwners()">
+      <option value="All">All Statuses</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option>
+    </select>
+  </div>
+  <div class="table-panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Owner Details</th><th>Email</th><th>Phone</th><th>Address</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="ownerRows"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="ownerEmpty" hidden><strong>No owner applications found</strong>Owner registrations will appear here after submission.</div>
+  </div>
+</section>
+
+<section class="view" id="tenants">
+  <div class="section-intro">
+    <div><h2>Tenant Applications</h2><p>Review tenant registrations and approve or reject each application.</p></div>
+    <button class="btn btn-secondary" onclick="renderAll()">↻ Refresh</button>
+  </div>
+  <div class="filters">
+    <input type="search" id="tenantSearch" placeholder="Search by tenant name, email or phone..." oninput="renderTenants()">
+    <select id="tenantFilter" onchange="renderTenants()">
+      <option value="All">All Statuses</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option>
+    </select>
+  </div>
+  <div class="table-panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tenant Details</th><th>Email</th><th>Phone</th><th>Building</th><th>Room</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="tenantRows"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="tenantEmpty" hidden><strong>No tenant applications found</strong>Tenant registrations will appear here after submission.</div>
+  </div>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+
+const REGISTRATION_KEY = "rentalRegistrations";
+const OWNER_KEY = "rentalOwnerApplications";
+const TENANT_KEY = "rentalApprovals";
+
+let applications = [];
+let owners = [];
+let tenants = [];
+let toastTimer;
+
+// Read saved applications safely
+function readApplications(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (error) {
+    console.error("Could not read " + key, error);
+    return [];
+  }
+}
+
+function saveApplications(records) {
+  localStorage.setItem(REGISTRATION_KEY, JSON.stringify(records));
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function getName(record, type) {
+  return record.fullname || record.fullName || record.name ||
+    record.ownerName || record.tenantName ||
+    (type === "Owner" ? "Owner applicant" : "Tenant applicant");
+}
+
+function getStatus(record) {
+  const status = String(record.status || "Pending").toLowerCase();
+  if (status === "approved") return "Approved";
+  if (status === "rejected") return "Rejected";
+  return "Pending";
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return escapeHTML(value);
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function statusBadge(status) {
+  const normalized = getStatus({ status });
+  return `<span class="status ${normalized.toLowerCase()}">${normalized}</span>`;
+}
+
+// Load new registrations and preserve older registrations
+function loadData() {
+  const newRecords = readApplications(REGISTRATION_KEY).map(record => ({
+    ...record,
+    role: String(record.role || "").toLowerCase()
+  }));
+
+  const oldOwners = readApplications(OWNER_KEY).map(record => ({
+    ...record,
+    role: "owner"
+  }));
+
+  const oldTenants = readApplications(TENANT_KEY).map(record => ({
+    ...record,
+    role: "tenant"
+  }));
+
+  // Older records first, newer shared records last.
+  // This prevents old copies from overwriting updated statuses.
+  const combined = [...oldOwners, ...oldTenants, ...newRecords];
+  const unique = new Map();
+
+  combined.forEach(record => {
+    const role = String(record.role || "").toLowerCase();
+    if (role !== "owner" && role !== "tenant") return;
+
+    const identity = record.id
+      ? role + "|" + record.id
+      : role + "|" + String(record.email || "").toLowerCase();
+
+    unique.set(identity, { ...record, role });
+  });
+
+  applications = Array.from(unique.values());
+
+  // Save combined records to the new shared key
+  saveApplications(applications);
+
+  owners = applications.filter(record => record.role === "owner");
+  tenants = applications.filter(record => record.role === "tenant");
+}
+
+function updateOverview() {
+  const count = (records, status) =>
+    records.filter(item => getStatus(item) === status).length;
+
+  document.getElementById("ownerTotal").textContent = owners.length;
+  document.getElementById("ownerPending").textContent = count(owners, "Pending");
+  document.getElementById("tenantTotal").textContent = tenants.length;
+  document.getElementById("tenantPending").textContent = count(tenants, "Pending");
+
+  document.getElementById("ownerApproved").textContent = count(owners, "Approved");
+  document.getElementById("ownerRejected").textContent = count(owners, "Rejected");
+  document.getElementById("tenantApproved").textContent = count(tenants, "Approved");
+  document.getElementById("tenantRejected").textContent = count(tenants, "Rejected");
+
+  const recent = [...applications]
+    .sort((a, b) =>
+      new Date(b.submittedAt || b.createdAt || 0) -
+      new Date(a.submittedAt || a.createdAt || 0)
+    )
+    .slice(0, 6);
+
+  const body = document.getElementById("recentRows");
+
+  body.innerHTML = recent.map(record => {
+    const type = record.role === "owner" ? "Owner" : "Tenant";
+
+    return `
+      <tr>
+        <td><span class="person-name">${escapeHTML(getName(record, type))}</span></td>
+        <td>${type}</td>
+        <td>${formatDate(record.submittedAt || record.createdAt)}</td>
+        <td>${statusBadge(getStatus(record))}</td>
+      </tr>`;
+  }).join("");
+
+  document.getElementById("recentEmpty").hidden = recent.length > 0;
+}
+
+function renderOwners() {
+  const query = (document.getElementById("ownerSearch")?.value || "").trim().toLowerCase();
+  const filter = document.getElementById("ownerFilter")?.value || "All";
+
+  const filtered = owners.map(record => ({
+    record,
+    index: applications.indexOf(record)
+  })).filter(({ record }) => {
+    const searchable = [
+      getName(record, "Owner"),
+      record.email,
+      record.phone,
+      record.mobile,
+      record.address
+    ].join(" ").toLowerCase();
+
+    return (!query || searchable.includes(query)) &&
+      (filter === "All" || getStatus(record) === filter);
+  });
+
+  document.getElementById("ownerRows").innerHTML = filtered.map(({ record, index }) => {
+    const status = getStatus(record);
+
+    const actions = status === "Pending"
+      ? `<button class="btn btn-success btn-small" onclick="updateStatus(${index},'Approved')">Approve</button>
+         <button class="btn btn-danger btn-small" onclick="updateStatus(${index},'Rejected')">Reject</button>`
+      : `<span style="color:#8a98a9;font-size:10px">Reviewed</span>`;
+
+    return `
+      <tr>
+        <td><span class="person-name">${escapeHTML(getName(record, "Owner"))}</span>
+        <span class="subtext">Owner application</span></td>
+        <td>${escapeHTML(record.email || "—")}</td>
+        <td>${escapeHTML(record.phone || record.mobile || "—")}</td>
+        <td>${escapeHTML(record.buildingAddress || record.address || "—")}</td>
+        <td>${formatDate(record.submittedAt || record.createdAt)}</td>
+        <td>${statusBadge(status)}</td>
+        <td><div class="action-cell">${actions}</div></td>
+      </tr>`;
+  }).join("");
+
+  document.getElementById("ownerEmpty").hidden = filtered.length > 0;
+}
+
+function renderTenants() {
+  const query = (document.getElementById("tenantSearch")?.value || "").trim().toLowerCase();
+  const filter = document.getElementById("tenantFilter")?.value || "All";
+
+  const filtered = tenants.map(record => ({
+    record,
+    index: applications.indexOf(record)
+  })).filter(({ record }) => {
+    const searchable = [
+      getName(record, "Tenant"),
+      record.email,
+      record.phone,
+      record.mobile,
+      record.buildingName,
+      record.roomNumber
+    ].join(" ").toLowerCase();
+
+    return (!query || searchable.includes(query)) &&
+      (filter === "All" || getStatus(record) === filter);
+  });
+
+  document.getElementById("tenantRows").innerHTML = filtered.map(({ record, index }) => {
+    const status = getStatus(record);
+
+    const actions = status === "Pending"
+      ? `<button class="btn btn-success btn-small" onclick="updateStatus(${index},'Approved')">Approve</button>
+         <button class="btn btn-danger btn-small" onclick="updateStatus(${index},'Rejected')">Reject</button>`
+      : `<span style="color:#8a98a9;font-size:10px">Reviewed</span>`;
+
+    return `
+      <tr>
+        <td><span class="person-name">${escapeHTML(getName(record, "Tenant"))}</span>
+        <span class="subtext">Tenant application</span></td>
+        <td>${escapeHTML(record.email || "—")}</td>
+        <td>${escapeHTML(record.phone || record.mobile || "—")}</td>
+        <td>${escapeHTML(record.buildingName || record.building || "—")}</td>
+        <td>${escapeHTML(record.roomNumber || record.room || "—")}</td>
+        <td>${formatDate(record.submittedAt || record.createdAt)}</td>
+        <td>${statusBadge(status)}</td>
+        <td><div class="action-cell">${actions}</div></td>
+      </tr>`;
+  }).join("");
+
+  document.getElementById("tenantEmpty").hidden = filtered.length > 0;
+}
+
+// Approve or reject an application
+function updateStatus(index, status) {
+  const record = applications[index];
+
+  if (!record) {
+    showToast("Application not found. Please refresh.");
+    return;
+  }
+
+  record.status = status;
+  record.reviewedAt = new Date().toISOString();
+
+  try {
+    saveApplications(applications);
+    renderAll();
+
+    showToast(
+      (record.role === "owner" ? "Owner" : "Tenant") +
+      " application " + status.toLowerCase() + " successfully."
+    );
+  } catch (error) {
+    console.error(error);
+    showToast("Could not save the status.");
+  }
+}
+
+function renderAll() {
+  loadData();
+  updateOverview();
+  renderOwners();
+  renderTenants();
+}
+
+function showView(viewName) {
+  document.querySelectorAll(".view").forEach(section =>
+    section.classList.toggle("active", section.id === viewName)
+  );
+
+  document.querySelectorAll(".nav-link[data-view]").forEach(link =>
+    link.classList.toggle("active", link.dataset.view === viewName)
+  );
+
+  const titles = {
+    overview: "Dashboard Overview",
+    owners: "Owner Applications",
+    tenants: "Tenant Applications"
+  };
+
+  document.getElementById("pageTitle").textContent =
+    titles[viewName] || "Admin Dashboard";
+
+  closeSidebar();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+}
+
+function closeSidebar() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
+}
+
+document.querySelectorAll(".nav-link[data-view]").forEach(link => {
+  link.addEventListener("click", () => showView(link.dataset.view));
+});
+
+// Refresh when registrations change in another tab
+window.addEventListener("storage", event => {
+  if (
+    event.key === REGISTRATION_KEY ||
+    event.key === OWNER_KEY ||
+    event.key === TENANT_KEY
+  ) {
+    renderAll();
+  }
+});
+
+renderAll();
+
+</script>
+</body>
+</html>

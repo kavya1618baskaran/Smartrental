@@ -1,0 +1,678 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Rental Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #f7f9fc;
+    color: #26344a;
+}
+
+header {
+    background: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #174ea6;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+nav a:hover {
+    color: #174ea6;
+}
+
+.btn {
+    display: inline-block;
+    padding: 13px 25px;
+    background: #174ea6;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #103b82;
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid #174ea6;
+    color: #174ea6;
+}
+
+.btn-outline:hover {
+    background: #174ea6;
+    color: white;
+}
+
+.hero {
+    min-height: 580px;
+    background: linear-gradient(rgba(8,25,55,0.72), rgba(8,25,55,0.72)),
+    url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80");
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    padding: 70px 10%;
+    color: white;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+    color: #e4eaf4;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+section {
+    padding: 75px 8%;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.section-title h2 {
+    font-size: 32px;
+    color: #174ea6;
+    margin-bottom: 12px;
+}
+
+.section-title p {
+    color: #777;
+    line-height: 1.6;
+}
+
+.about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 45px;
+    align-items: center;
+}
+
+.about img {
+    width: 100%;
+    border-radius: 12px;
+}
+
+.about-content h2 {
+    color: #174ea6;
+    font-size: 30px;
+    margin-bottom: 18px;
+}
+
+.about-content p {
+    color: #666;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.card {
+    background: white;
+    padding: 30px 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    text-align: center;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card .icon {
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.card h3 {
+    margin-bottom: 12px;
+    color: #174ea6;
+}
+
+.card p {
+    color: #777;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.how {
+    background: #edf3fc;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.step {
+    text-align: center;
+    padding: 25px;
+}
+
+.step-number {
+    width: 55px;
+    height: 55px;
+    background: #174ea6;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.step h3 {
+    margin-bottom: 10px;
+}
+
+.step p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.access {
+    background: white;
+}
+
+.access-card {
+    padding: 40px;
+}
+
+.access-card h3 {
+    font-size: 24px;
+}
+
+.access-card .btn {
+    margin-top: 20px;
+}
+
+.contact {
+    background: #edf3fc;
+}
+
+.contact-box {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+}
+
+.contact-box input,
+.contact-box textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    outline: none;
+}
+
+.contact-box textarea {
+    height: 120px;
+    resize: vertical;
+}
+
+footer {
+    background: #102c54;
+    color: white;
+    padding: 40px 8%;
+    text-align: center;
+}
+
+footer p {
+    margin: 12px 0;
+    color: #d0d9e8;
+}
+
+.footer-links {
+    margin: 20px 0;
+}
+
+.footer-links a {
+    color: white;
+    text-decoration: none;
+    margin: 0 12px;
+    font-size: 14px;
+}
+
+@media(max-width: 900px) {
+    nav {
+        gap: 12px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .about {
+        grid-template-columns: 1fr;
+    }
+
+    .grid, .steps {
+        grid-template-columns: 1fr;
+    }
+
+    section {
+        padding: 55px 6%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header>
+    <div class="logo">Smart Rental</div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="#about">About</a>
+        <a href="#facilities">Facilities</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+        <a href="registration.html">Register</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+
+        <h1>Smart Rental Building Management System</h1>
+
+        <p>
+            Manage your rental properties, tenants, monthly rent,
+            electricity bills, water bills and maintenance payments
+            through one simple and secure platform.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="registration.html" class="btn">
+                Get Started
+            </a>
+
+            <a href="login.html" class="btn btn-outline"
+               style="border-color:white;color:white;">
+                Login
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section id="about">
+    <div class="about">
+
+        <div>
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80"
+                 alt="Modern rental building">
+        </div>
+
+        <div class="about-content">
+
+            <h2>About Our Building</h2>
+
+            <p>
+                Welcome to our Smart Rental Management System.
+                We provide a convenient and organized rental
+                management experience for building owners and tenants.
+            </p>
+
+            <p>
+                Our platform simplifies tenant registration,
+                room allocation, rent collection, utility billing,
+                maintenance management and complaint handling.
+            </p>
+
+            <a href="registration.html" class="btn">
+                Register Now
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- FACILITIES SECTION -->
+<section id="facilities" style="background:#edf3fc;">
+
+    <div class="section-title">
+        <h2>Building Facilities</h2>
+        <p>Enjoy convenient facilities and a comfortable living environment.</p>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="icon">📹</div>
+            <h3>CCTV Security</h3>
+            <p>Security monitoring for improved building safety.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🚗</div>
+            <h3>Parking Facility</h3>
+            <p>Convenient parking arrangements for residents.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">💧</div>
+            <h3>Water Supply</h3>
+            <p>Water supply and consumption management.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">⚡</div>
+            <h3>Electricity</h3>
+            <p>Electricity consumption and billing management.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🧹</div>
+            <h3>Cleaning</h3>
+            <p>Clean and hygienic common areas.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🔧</div>
+            <h3>Maintenance</h3>
+            <p>Maintenance support for building facilities.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+
+    <div class="section-title">
+        <h2>How It Works</h2>
+        <p>Get started with our simple rental management process.</p>
+    </div>
+
+    <div class="steps">
+
+        <div class="step">
+            <div class="step-number">1</div>
+            <h3>Register</h3>
+            <p>Register as a building owner or tenant.</p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <h3>Admin Approval</h3>
+            <p>Your registration is reviewed by the administrator.</p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3</div>
+            <h3>Access Dashboard</h3>
+            <p>Login to your account and access your dashboard.</p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">4</div>
+            <h3>Manage Payments</h3>
+            <p>View bills, make payments and download receipts.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+
+    <div class="section-title">
+        <h2>Our Services</h2>
+        <p>Everything you need for efficient rental property management.</p>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="icon">🏢</div>
+            <h3>Building Management</h3>
+            <p>Manage multiple buildings, floors and rooms.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">👥</div>
+            <h3>Tenant Management</h3>
+            <p>Manage tenant registrations and room assignments.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">💰</div>
+            <h3>Rent Management</h3>
+            <p>Generate monthly rent bills and track payments.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">⚡</div>
+            <h3>Electricity Billing</h3>
+            <p>Calculate electricity charges based on consumption.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🚰</div>
+            <h3>Water Billing</h3>
+            <p>Generate water bills based on usage.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">📊</div>
+            <h3>Reports & Expenses</h3>
+            <p>Track payments, complaints and building expenses.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- OWNER AND TENANT REGISTRATION -->
+<section class="access">
+
+    <div class="section-title">
+        <h2>Join Our Platform</h2>
+        <p>Select your account type and register today.</p>
+    </div>
+
+    <div class="grid">
+
+        <div class="card access-card">
+            <div class="icon">🏢</div>
+            <h3>Building Owner</h3>
+
+            <p>
+                Manage buildings, floors, rooms, tenants,
+                monthly rent, utility bills, expenses and complaints.
+            </p>
+
+            <a href="registration.html" class="btn">
+                Register as Owner
+            </a>
+
+            <p style="margin-top:20px;">
+                Already registered?
+                <a href="login.html">Login</a>
+            </p>
+        </div>
+
+        <div class="card access-card">
+            <div class="icon">👤</div>
+            <h3>Tenant</h3>
+
+            <p>
+                View your room details, rent bills, electricity bills,
+                water bills, payment history and complaints.
+            </p>
+
+            <a href="registration.html" class="btn">
+                Register as Tenant
+            </a>
+
+            <p style="margin-top:20px;">
+                Already registered?
+                <a href="login.html">Login</a>
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CONTACT SECTION -->
+<section id="contact" class="contact">
+
+    <div class="section-title">
+        <h2>Contact Us</h2>
+        <p>Have questions? Send us a message.</p>
+    </div>
+
+    <div class="contact-box">
+
+        <form id="contactForm">
+
+            <input type="text" placeholder="Your Name" required>
+
+            <input type="email" placeholder="Your Email" required>
+
+            <input type="tel" placeholder="Your Mobile Number" required>
+
+            <textarea placeholder="Your Message" required></textarea>
+
+            <button type="submit" class="btn">
+                Send Message
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+
+    <h2>Smart Rental Management System</h2>
+
+    <p>
+        A simple and efficient platform for rental building management.
+    </p>
+
+    <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="registration.html">Register</a>
+        <a href="login.html">Login</a>
+        <a href="terms.html">Terms & Conditions</a>
+        <a href="privacy.html">Privacy Policy</a>
+    </div>
+
+    <p>© 2026 Smart Rental Management System. All Rights Reserved.</p>
+
+</footer>
+
+<script>
+document.getElementById("contactForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+    alert("Thank you! Your message has been submitted.");
+    this.reset();
+});
+</script>
+
+</body>
+</html>
+
